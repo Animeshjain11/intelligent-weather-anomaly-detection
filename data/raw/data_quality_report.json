@@ -1,0 +1,51 @@
+{
+    "project": "Intelligent Weather Anomaly Detection System",
+    "data_source": "Open-Meteo ERA5 Reanalysis",
+    "weather_model": "era5",
+    "period": {
+        "start": "2021-01-01",
+        "end": "2025-12-31"
+    },
+    "dataset_rows": 131472,
+    "dataset_columns": 13,
+    "date_start": "2021-01-01 00:00:00",
+    "date_end": "2025-12-31 23:00:00",
+    "cities": [
+        "Bhopal",
+        "Delhi",
+        "Mumbai"
+    ],
+    "missing_values": {
+        "timestamp": 0,
+        "city": 0,
+        "latitude": 0,
+        "longitude": 0,
+        "elevation_m": 0,
+        "temperature_c": 0,
+        "humidity_percent": 0,
+        "rainfall_mm": 0,
+        "wind_speed_ms": 0,
+        "wind_direction_degrees": 0,
+        "surface_pressure_hpa": 0,
+        "data_source": 0,
+        "weather_model": 0
+    },
+    "missing_percentage": {
+        "timestamp": 0.0,
+        "city": 0.0,
+        "latitude": 0.0,
+        "longitude": 0.0,
+        "elevation_m": 0.0,
+        "temperature_c": 0.0,
+        "humidity_percent": 0.0,
+        "rainfall_mm": 0.0,
+        "wind_speed_ms": 0.0,
+        "wind_direction_degrees": 0.0,
+        "surface_pressure_hpa": 0.0,
+        "data_source": 0.0,
+        "weather_model": 0.0
+    },
+    "duplicate_timestamps_per_city": 0,
+    "weather_variables_completely_missing": [],
+    "note": "ERA5 is reanalysis data and not direct observations from physical AWS sensors."
+}

@@ -1,0 +1,19 @@
+Anomaly Type,Model,Total Samples,Detected,Missed,Recall
+extreme_rainfall,Isolation Forest,207,53,154,0.2560386473429952
+extreme_rainfall,LOF,207,207,0,1.0
+extreme_rainfall,Autoencoder,207,207,0,1.0
+pressure_abnormal,Isolation Forest,221,6,215,0.027149321266968326
+pressure_abnormal,LOF,221,153,68,0.6923076923076923
+pressure_abnormal,Autoencoder,221,173,48,0.7828054298642534
+temperature_drop,Isolation Forest,233,13,220,0.055793991416309016
+temperature_drop,LOF,233,233,0,1.0
+temperature_drop,Autoencoder,233,233,0,1.0
+temperature_spike,Isolation Forest,226,12,214,0.05309734513274336
+temperature_spike,LOF,226,226,0,1.0
+temperature_spike,Autoencoder,226,226,0,1.0
+wind_speed_spike,Isolation Forest,197,15,182,0.07614213197969544
+wind_speed_spike,LOF,197,197,0,1.0
+wind_speed_spike,Autoencoder,197,197,0,1.0
+humidity_abnormal,Isolation Forest,230,12,218,0.05217391304347826
+humidity_abnormal,LOF,230,194,36,0.8434782608695652
+humidity_abnormal,Autoencoder,230,200,30,0.8695652173913043

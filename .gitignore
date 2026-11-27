@@ -1,0 +1,39 @@
+# Python environments and cache
+venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.virtual_documents/
+*.backup
+
+# Secrets and OS files
+.env
+.env.*
+!.env.example
+.DS_Store
+
+# Local data: keep only dashboard source dataset
+data/raw/*
+!data/raw/all_cities_weather_2021_2025.csv
+!data/raw/data_quality_report.json
+
+data/processed/
+data/synthetic/
+data/labels/
+
+# Trained model artifacts
+models/*.pkl
+models/*.joblib
+models/*.pth
+
+# Local SQLite databases
+database/*.db
+database/*.sqlite
+database/*.sqlite3
+
+# Keep only dashboard prediction output
+reports/model_outputs/*
+!reports/model_outputs/dashboard_test_predictions.csv
+
+# Generated temporary files

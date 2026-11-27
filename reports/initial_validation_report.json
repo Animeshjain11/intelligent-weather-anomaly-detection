@@ -1,0 +1,159 @@
+{
+    "dataset": {
+        "rows": 131472,
+        "columns": 13,
+        "file": "/Users/animeshjain/intelligent-weather-anomaly-detection/data/raw/all_cities_weather_2021_2025.csv"
+    },
+    "missing_values": {
+        "timestamp": {
+            "missing_count": 0,
+            "missing_percentage": 0.0
+        },
+        "city": {
+            "missing_count": 0,
+            "missing_percentage": 0.0
+        },
+        "latitude": {
+            "missing_count": 0,
+            "missing_percentage": 0.0
+        },
+        "longitude": {
+            "missing_count": 0,
+            "missing_percentage": 0.0
+        },
+        "elevation_m": {
+            "missing_count": 0,
+            "missing_percentage": 0.0
+        },
+        "temperature_c": {
+            "missing_count": 0,
+            "missing_percentage": 0.0
+        },
+        "humidity_percent": {
+            "missing_count": 0,
+            "missing_percentage": 0.0
+        },
+        "rainfall_mm": {
+            "missing_count": 0,
+            "missing_percentage": 0.0
+        },
+        "wind_speed_ms": {
+            "missing_count": 0,
+            "missing_percentage": 0.0
+        },
+        "wind_direction_degrees": {
+            "missing_count": 0,
+            "missing_percentage": 0.0
+        },
+        "surface_pressure_hpa": {
+            "missing_count": 0,
+            "missing_percentage": 0.0
+        },
+        "data_source": {
+            "missing_count": 0,
+            "missing_percentage": 0.0
+        },
+        "weather_model": {
+            "missing_count": 0,
+            "missing_percentage": 0.0
+        }
+    },
+    "duplicates": {
+        "duplicate_rows": 0,
+        "duplicate_city_timestamps": 0
+    },
+    "weather_ranges": {
+        "temperature_c": {
+            "minimum": 3.7,
+            "maximum": 46.5,
+            "invalid_count": 0
+        },
+        "humidity_percent": {
+            "minimum": 8.0,
+            "maximum": 100.0,
+            "invalid_count": 0
+        },
+        "rainfall_mm": {
+            "minimum": 0.0,
+            "maximum": 16.5,
+            "invalid_count": 0
+        },
+        "wind_speed_ms": {
+            "minimum": 0.0,
+            "maximum": 14.98,
+            "invalid_count": 0
+        },
+        "wind_direction_degrees": {
+            "minimum": 1.0,
+            "maximum": 360.0,
+            "invalid_count": 0
+        },
+        "surface_pressure_hpa": {
+            "minimum": 938.7,
+            "maximum": 1018.5,
+            "invalid_count": 0
+        }
+    },
+    "city_checks": {
+        "city_details": {
+            "Delhi": {
+                "total_records": 43824,
+                "start_timestamp": "2021-01-01 00:00:00",
+                "end_timestamp": "2025-12-31 23:00:00",
+                "missing_weather_values": {
+                    "temperature_c": 0,
+                    "humidity_percent": 0,
+                    "rainfall_mm": 0,
+                    "wind_speed_ms": 0,
+                    "wind_direction_degrees": 0,
+                    "surface_pressure_hpa": 0
+                }
+            },
+            "Bhopal": {
+                "total_records": 43824,
+                "start_timestamp": "2021-01-01 00:00:00",
+                "end_timestamp": "2025-12-31 23:00:00",
+                "missing_weather_values": {
+                    "temperature_c": 0,
+                    "humidity_percent": 0,
+                    "rainfall_mm": 0,
+                    "wind_speed_ms": 0,
+                    "wind_direction_degrees": 0,
+                    "surface_pressure_hpa": 0
+                }
+            },
+            "Mumbai": {
+                "total_records": 43824,
+                "start_timestamp": "2021-01-01 00:00:00",
+                "end_timestamp": "2025-12-31 23:00:00",
+                "missing_weather_values": {
+                    "temperature_c": 0,
+                    "humidity_percent": 0,
+                    "rainfall_mm": 0,
+                    "wind_speed_ms": 0,
+                    "wind_direction_degrees": 0,
+                    "surface_pressure_hpa": 0
+                }
+            }
+        },
+        "missing_expected_cities": [],
+        "unexpected_cities": []
+    },
+    "timestamp_continuity": {
+        "Bhopal": {
+            "timestamp_count": 43824,
+            "hourly_gaps_count": 0,
+            "largest_gap_hours": 0
+        },
+        "Delhi": {
+            "timestamp_count": 43824,
+            "hourly_gaps_count": 0,
+            "largest_gap_hours": 0
+        },
+        "Mumbai": {
+            "timestamp_count": 43824,
+            "hourly_gaps_count": 0,
+            "largest_gap_hours": 0
+        }
+    }
+}
