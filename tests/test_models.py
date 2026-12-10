@@ -1,13 +1,18 @@
 
+import joblib
 import numpy as np
 import pandas as pd
+import pytest
 from pathlib import Path
 
 from src.models.predict_anomalies import predict_anomalies
 
+pytestmark = pytest.mark.requires_artifacts
+
 ROOT = Path(__file__).resolve().parents[1]
 
 TEST_DATA = ROOT / "data" / "processed" / "splits" / "test.csv"
+AE_THRESHOLD_PATH = ROOT / "models" / "autoencoder_threshold.joblib"
 
 
 def get_predictions():
@@ -81,9 +86,11 @@ def test_no_missing_predictions():
 def test_autoencoder_threshold():
 
     result = get_predictions()
+    threshold = float(joblib.load(AE_THRESHOLD_PATH))
 
+    assert np.isfinite(threshold)
     assert (
         (result["ae_anomaly"] == 1)
         ==
-        (result["ae_score"] > 0.05035555735230446)
+        (result["ae_score"] > threshold)
     ).all()

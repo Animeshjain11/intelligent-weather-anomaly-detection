@@ -97,33 +97,42 @@ The synthetic evaluation is a controlled experiment and does not establish real-
 ```text
 intelligent-weather-anomaly-detection/
 ├── alerts/
+│   └── generate_alerts.py
 ├── dashboard/
 │   ├── app.py
+│   ├── requirements.txt
 │   └── pages/
 ├── data/
-│   ├── raw/
-│   ├── processed/
-│   ├── synthetic/
-│   └── labels/
+│   └── raw/                        # Tracked combined CSV & quality report
 ├── database/
-├── models/
+│   ├── bootstrap.py
+│   ├── db_manager.py
+│   └── import_predictions.py
 ├── notebooks/
+│   ├── 04_model_comparison.ipynb
+│   └── 05_synthetic_anomaly_evaluation.ipynb
 ├── reports/
-│   ├── evaluation/
-│   ├── model_outputs/
-│   └── generated/
+│   ├── evaluation/                 # Tracked evaluation & SHAP CSVs/plots
+│   ├── model_outputs/              # Tracked dashboard_test_predictions.csv
+│   ├── generated/                  # Tracked weather_anomaly_report.pdf
+│   └── generate_pdf_report.py
 ├── src/
 │   ├── data/
 │   ├── features/
-│   ├── models/
-│   ├── evaluation/
-│   └── explainability/
+│   └── models/
 ├── tests/
+│   ├── test_database.py
+│   └── test_models.py
+├── pytest.ini
 ├── requirements.txt
 └── README.md
 ```
 
+Note: Local directories such as `data/processed/`, `data/synthetic/`, `models/`, and `database/weather_anomaly.db` are excluded from Git (see `.gitignore`) and are created locally when running the ML pipeline or initializing the database. Evaluation and SHAP logic currently live in `notebooks/05_synthetic_anomaly_evaluation.ipynb` rather than standalone `src/` modules.
+
 ## Installation and Setup
+
+**Supported Python version:** Python 3.13 (tested with Python 3.13.9). `requirements.txt` pins exact package versions verified in the Python 3.13 environment.
 
 ### 1. Clone the Repository
 
@@ -149,20 +158,28 @@ source venv/bin/activate
 For Windows:
 
 ```bash
-venvScriptsactivate
+venv\Scripts\activate
 ```
 
 ### 4. Install Dependencies
+
+For the full ML pipeline, tests, and dashboard:
 
 ```bash
 pip install -r requirements.txt
 ```
 
+For dashboard-only execution (using the tracked prediction dataset):
+
+```bash
+pip install -r dashboard/requirements.txt
+```
+
 Note: PyTorch installation may require platform-specific configuration.
 
-## Running the Application
+## Running the Dashboard (Fresh Clone Quickstart)
 
-Run the following command from the project root directory:
+A fresh clone includes the tracked raw dataset (`data/raw/all_cities_weather_2021_2025.csv`), combined dashboard predictions (`reports/model_outputs/dashboard_test_predictions.csv`), and evaluation/SHAP outputs (`reports/evaluation/`), so you can launch the dashboard directly without retraining models:
 
 ```bash
 streamlit run dashboard/app.py
@@ -176,23 +193,85 @@ The Streamlit application provides the following pages:
 4. Alert History
 5. Reports
 
-## Running Automated Tests
+Opening the database-backed pages (`Alert History` or `Reports`) automatically initializes `database/weather_anomaly.db`, imports `reports/model_outputs/dashboard_test_predictions.csv`, and generates alert records.
 
-Execute the following command:
+## Reproducing the Full ML Pipeline
+
+Because processed splits (`data/processed/`), trained model artifacts (`models/`), and per-model split CSVs are excluded from Git, run the scripts below in order from the project root to regenerate them locally:
+
+1. **(Optional) Download fresh raw weather data** — skip this step to use the tracked `data/raw/all_cities_weather_2021_2025.csv`:
+   ```bash
+   python src/data/download_weather_data.py
+   ```
+2. **Validate raw weather data:**
+   ```bash
+   python src/data/validate_weather_data.py
+   ```
+3. **Run feature engineering:**
+   ```bash
+   python src/features/feature_engineering.py
+   ```
+4. **Split dataset chronologically (train/validation/test):**
+   ```bash
+   python src/data/split_dataset.py
+   ```
+5. **Train the three anomaly detection models:**
+   ```bash
+   python src/models/train_isolation_forest.py
+   python src/models/train_lof.py
+   python src/models/train_autoencoder.py
+   ```
+6. **Generate combined dashboard predictions:**
+   ```bash
+   python src/models/predict_anomalies.py --overwrite
+   ```
+   (`--overwrite` is required when replacing the existing tracked `reports/model_outputs/dashboard_test_predictions.csv`.)
+
+### Optional Synthetic Evaluation and Notebooks
+
+To generate the processed synthetic anomaly test dataset used for controlled evaluation:
 
 ```bash
-python -m pytest tests/ -v
+python src/data/generate_synthetic_anomalies.py
+python src/features/process_synthetic_anomalies.py
 ```
+
+The comparison and synthetic evaluation workflows live in `notebooks/04_model_comparison.ipynb` and `notebooks/05_synthetic_anomaly_evaluation.ipynb`. Running those notebooks requires installing Jupyter (`jupyter` / `ipykernel`, not listed in `requirements.txt`) in addition to having the generated split CSVs, trained model artifacts, and `data/synthetic/synthetic_anomaly_test_processed.csv`. Note also that Autoencoder training selects `mps`, `cuda`, or `cpu` automatically, so exact floating-point reconstruction errors and thresholds can vary slightly across hardware backends.
+
+### Database Import, Alerts, and PDF Report CLI
+
+If you want to initialize the database and generate the PDF report from the command line instead of through the dashboard:
+
+```bash
+python database/import_predictions.py
+python alerts/generate_alerts.py
+python reports/generate_pdf_report.py
+```
+
+Prerequisites for `reports/generate_pdf_report.py`: `database/weather_anomaly.db` must already be populated (via `import_predictions.py` + `generate_alerts.py` or the dashboard), and `reports/evaluation/global_shap_importance.csv` and `reports/evaluation/global_shap_feature_importance.png` must exist.
+
+## Running Automated Tests
+
+The test suite is separated into isolated database tests and model integration tests that require local trained artifacts:
+
+- **Lightweight database tests (safe on a fresh clone without trained models or processed data):**
+  ```bash
+  python -m pytest tests/ -m "not requires_artifacts" -v
+  ```
+- **Full test suite (requires `data/processed/splits/test.csv` and trained artifacts in `models/`):**
+  ```bash
+  python -m pytest tests/ -v
+  ```
 
 ### Current Testing Results
 
-| Test Category | Passed |
-|---|---:|
-| Database Tests | 8 |
-| ML Model Tests | 6 |
-| Total | 14 |
+| Test Category | Scope | Passed |
+|---|---|---:|
+| Database Tests (`tests/test_database.py`) | Isolated temporary SQLite DB | 9 |
+| ML Model Tests (`tests/test_models.py`) | Requires trained models & `test.csv` (`requires_artifacts`) | 6 |
+| Total | | 15 |
 
-All 14 currently implemented automated tests passed successfully.
+All 15 currently implemented automated tests passed successfully in the tested environment.
 
 ## Important Limitations
 

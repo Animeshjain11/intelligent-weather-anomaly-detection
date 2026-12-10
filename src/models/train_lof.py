@@ -147,9 +147,9 @@ def main():
 
         predictions = model.predict(X)
 
-        # Lower LOF score means more unusual.
-        # Negating it makes higher = more anomalous.
-        anomaly_scores = -model.score_samples(X)
+        # Negate decision_function so higher score means more anomalous
+        # and score > 0 corresponds to predict() == -1.
+        anomaly_scores = -model.decision_function(X)
 
         output = df[
             ["timestamp", "city"]
