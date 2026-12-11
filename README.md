@@ -182,7 +182,7 @@ Note: PyTorch installation may require platform-specific configuration.
 A fresh clone includes the tracked raw dataset (`data/raw/all_cities_weather_2021_2025.csv`), combined dashboard predictions (`reports/model_outputs/dashboard_test_predictions.csv`), and evaluation/SHAP outputs (`reports/evaluation/`), so you can launch the dashboard directly without retraining models:
 
 ```bash
-streamlit run dashboard/app.py
+streamlit run dashboard/Home.py
 ```
 
 The Streamlit application provides the following pages:
@@ -321,7 +321,7 @@ For dashboard-only installation:
 3. Sign in using GitHub and authorize repository access.
 4. Select Create app.
 5. Select the project repository and main branch.
-6. Set the application file path to `dashboard/app.py`.
+6. Set the application file path to `dashboard/Home.py`.
 7. In Advanced settings, configure the Python version and dependency file path as needed. Use `dashboard/requirements.txt` for dashboard dependencies.
 8. Click Deploy.
 

@@ -10,6 +10,12 @@ st.set_page_config(
     layout="wide"
 )
 
+# Load shared dashboard theme
+CSS_PATH = Path(__file__).resolve().parents[1] / "styles.css"
+with open(CSS_PATH, encoding="utf-8") as css_file:
+    st.markdown(f"<style>{css_file.read()}</style>", unsafe_allow_html=True)
+
+
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 DATA_PATH = (
@@ -130,7 +136,11 @@ for model_name, (flag, score) in model_options.items():
 comparison_df = pd.DataFrame(comparison_data)
 
 st.dataframe(
-    comparison_df,
+    comparison_df.rename(columns={
+        "Model": "Model Name",
+        "Anomalies": "Detected Anomalies",
+        "Detection Rate (%)": "Detection Rate (%)"
+    }),
     use_container_width=True,
     hide_index=True
 )
@@ -161,7 +171,17 @@ if not anomalies.empty:
     ]
 
     st.dataframe(
-        anomalies[display_columns],
+        anomalies[display_columns].rename(columns={
+            "timestamp": "Timestamp",
+            "city": "City",
+            "temperature_c": "Temperature (°C)",
+            "humidity_percent": "Humidity (%)",
+            "rainfall_mm": "Rainfall (mm)",
+            "wind_speed_ms": "Wind Speed (m/s)",
+            "surface_pressure_hpa": "Surface Pressure (hPa)"
+        }).rename(columns={
+            score_column: "Anomaly Score"
+        }),
         use_container_width=True,
         hide_index=True
     )

@@ -11,6 +11,12 @@ st.set_page_config(
     layout="wide"
 )
 
+# Load shared dashboard theme
+CSS_PATH = Path(__file__).resolve().parents[1] / "styles.css"
+with open(CSS_PATH, encoding="utf-8") as css_file:
+    st.markdown(f"<style>{css_file.read()}</style>", unsafe_allow_html=True)
+
+
 ROOT = Path(__file__).resolve().parents[2]
 
 import sys
@@ -110,7 +116,16 @@ st.plotly_chart(fig, use_container_width=True)
 st.subheader("Alert Records")
 
 st.dataframe(
-    filtered,
+    filtered.rename(columns={
+        "id": "Alert ID",
+        "city": "City",
+        "timestamp": "Observation Time",
+        "model_name": "Model Name",
+        "alert_message": "Alert Message",
+        "severity": "Severity",
+        "status": "Status",
+        "created_at": "Alert Created At"
+    }),
     use_container_width=True,
     hide_index=True
 )

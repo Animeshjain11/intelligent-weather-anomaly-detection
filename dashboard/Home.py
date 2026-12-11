@@ -10,6 +10,11 @@ st.set_page_config(
     layout="wide"
 )
 
+# Load custom dashboard styling
+CSS_PATH = Path(__file__).resolve().parent / "styles.css"
+with open(CSS_PATH, encoding="utf-8") as css_file:
+    st.markdown(f"<style>{css_file.read()}</style>", unsafe_allow_html=True)
+
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DATA_PATH = PROJECT_ROOT / "data/raw/all_cities_weather_2021_2025.csv"
 
@@ -113,9 +118,24 @@ st.plotly_chart(fig, use_container_width=True)
 
 st.subheader("Weather Data Preview")
 
+display_df = filtered_df.head(100).rename(columns={
+    "timestamp": "Timestamp",
+    "city": "City",
+    "latitude": "Latitude",
+    "longitude": "Longitude",
+    "elevation_m": "Elevation (m)",
+    "temperature_c": "Temperature (°C)",
+    "humidity_percent": "Humidity (%)",
+    "rainfall_mm": "Rainfall (mm)",
+    "wind_speed_ms": "Wind Speed (m/s)",
+    "wind_direction_degrees": "Wind Direction (°)",
+    "surface_pressure_hpa": "Surface Pressure (hPa)"
+})
+
 st.dataframe(
-    filtered_df.head(100),
-    use_container_width=True
+    display_df,
+    use_container_width=True,
+    hide_index=True
 )
 
 st.caption(

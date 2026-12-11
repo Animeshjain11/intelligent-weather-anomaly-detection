@@ -2,6 +2,7 @@
 import streamlit as st
 import pandas as pd
 import plotly.express as px
+import plotly.graph_objects as go
 from pathlib import Path
 
 st.set_page_config(
@@ -9,6 +10,12 @@ st.set_page_config(
     page_icon="🧠",
     layout="wide"
 )
+
+# Load shared dashboard theme
+CSS_PATH = Path(__file__).resolve().parents[1] / "styles.css"
+with open(CSS_PATH, encoding="utf-8") as css_file:
+    st.markdown(f"<style>{css_file.read()}</style>", unsafe_allow_html=True)
+
 
 ROOT = Path(__file__).resolve().parents[2]
 REPORTS = ROOT / "reports" / "evaluation"
@@ -33,6 +40,18 @@ if not global_file.exists() or not individual_file.exists():
 global_df = pd.read_csv(global_file)
 individual_df = pd.read_csv(individual_file)
 
+def readable_feature_names(series):
+    return (
+        series.astype(str)
+        .str.replace("_rolling_mean_24h", " Rolling Mean (24h)", regex=False)
+        .str.replace("_rolling_std_24h", " Rolling Std (24h)", regex=False)
+        .str.replace("_", " ", regex=False)
+        .str.title()
+    )
+
+global_df["Display Feature"] = readable_feature_names(global_df["Feature"])
+individual_df["Display Feature"] = readable_feature_names(individual_df["Feature"])
+
 # Global SHAP
 st.header("1. Global Feature Importance")
 
@@ -45,15 +64,24 @@ st.write(
 fig = px.bar(
     global_df.sort_values("Mean_Absolute_SHAP"),
     x="Mean_Absolute_SHAP",
-    y="Feature",
+    y="Display Feature",
     orientation="h",
     title="Global SHAP Feature Importance"
 )
 
 st.plotly_chart(fig, use_container_width=True)
 
+global_display_df = global_df[
+    ["Display Feature", "Mean_Absolute_SHAP"]
+].copy()
+
+global_display_df = global_display_df.rename(columns={
+    "Display Feature": "Feature",
+    "Mean_Absolute_SHAP": "Mean Absolute SHAP"
+})
+
 st.dataframe(
-    global_df,
+    global_display_df,
     use_container_width=True,
     hide_index=True
 )
@@ -77,7 +105,7 @@ individual_df = individual_df.sort_values(
 fig2 = px.bar(
     individual_df,
     x="SHAP_Value",
-    y="Feature",
+    y="Display Feature",
     orientation="h",
     color="SHAP_Value",
     color_continuous_midpoint=0,
@@ -91,35 +119,81 @@ st.write(
     "Negative SHAP values decrease the anomaly score."
 )
 
+individual_display_df = individual_df.sort_values(
+    "Absolute_Impact",
+    ascending=False
+)[["Display Feature", "SHAP_Value", "Absolute_Impact"]].copy()
+
+individual_display_df = individual_display_df.rename(columns={
+    "Display Feature": "Feature",
+    "SHAP_Value": "SHAP Value",
+    "Absolute_Impact": "Absolute Impact"
+})
+
 st.dataframe(
-    individual_df.sort_values(
-        "Absolute_Impact",
-        ascending=False
-    ),
+    individual_display_df,
     use_container_width=True,
     hide_index=True
 )
 
-# Existing waterfall image
+# Individual SHAP Contribution Waterfall
 st.divider()
+st.header("3. Individual SHAP Contribution Waterfall")
 
-st.header("3. Individual SHAP Waterfall Plot")
+waterfall_df = individual_df.copy()
+waterfall_df = waterfall_df.sort_values(
+    "Absolute_Impact", ascending=False
+).reset_index(drop=True)
 
-waterfall_path = (
-    REPORTS / "individual_shap_waterfall_bhopal.png"
+waterfall_df["Display Feature"] = readable_feature_names(waterfall_df["Feature"])
+
+fig3 = go.Figure(go.Waterfall(
+    orientation="h",
+    measure=["relative"] * len(waterfall_df),
+    x=waterfall_df["SHAP_Value"],
+    y=waterfall_df["Display Feature"],
+    text=[f"{v:+.4f}" for v in waterfall_df["SHAP_Value"]],
+    textposition="outside",
+    increasing={"marker": {"color": "#22D3EE"}},
+    decreasing={"marker": {"color": "#FB7185"}},
+    connector={"line": {"color": "#64748B", "width": 1}},
+    hovertemplate=(
+        "<b>%{y}</b><br>"
+        "SHAP Contribution: %{x:.6f}"
+        "<extra></extra>"
+    )
+))
+
+fig3.update_layout(
+    title="How Each Feature Contributes to the Anomaly Score",
+    template="plotly_dark",
+    paper_bgcolor="rgba(0,0,0,0)",
+    plot_bgcolor="rgba(15,23,42,0.65)",
+    font={"color": "#E2E8F0", "family": "Arial"},
+    xaxis_title="SHAP Contribution",
+    yaxis_title="Weather Features",
+    height=720,
+    margin={"l": 20, "r": 45, "t": 75, "b": 55},
+    showlegend=False
 )
 
-if waterfall_path.exists():
-    st.image(
-        str(waterfall_path),
-        caption="Individual anomaly explanation - Bhopal",
-        use_container_width=True
-    )
-else:
-    st.warning(
-        "Waterfall image has not been exported yet. "
-        "The feature contribution chart is available above."
-    )
+fig3.update_xaxes(
+    zeroline=True,
+    zerolinecolor="#94A3B8",
+    gridcolor="rgba(148,163,184,0.15)"
+)
+fig3.update_yaxes(
+    gridcolor="rgba(148,163,184,0.08)"
+)
+
+st.plotly_chart(fig3, use_container_width=True)
+
+st.caption(
+    "This chart displays individual SHAP contributions in descending "
+    "order of absolute impact. It is a contribution waterfall, not an "
+    "exact SHAP cumulative waterfall, because the exported CSV does "
+    "not contain the explainer base value."
+)
 
 st.caption(
     "SHAP explains model behaviour, not physical sensor faults. "

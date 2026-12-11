@@ -13,6 +13,12 @@ st.set_page_config(
     layout="wide"
 )
 
+# Load shared dashboard theme
+CSS_PATH = Path(__file__).resolve().parents[1] / "styles.css"
+with open(CSS_PATH, encoding="utf-8") as css_file:
+    st.markdown(f"<style>{css_file.read()}</style>", unsafe_allow_html=True)
+
+
 ROOT = Path(__file__).resolve().parents[2]
 
 import sys
@@ -63,7 +69,11 @@ conn.close()
 st.header("1. Model Performance Summary")
 
 st.dataframe(
-    model_df,
+    model_df.rename(columns={
+        "model_name": "Model Name",
+        "total_records": "Total Records",
+        "anomalies": "Detected Anomalies"
+    }),
     use_container_width=True,
     hide_index=True
 )
@@ -71,7 +81,11 @@ st.dataframe(
 st.header("2. City-wise Anomaly Summary")
 
 st.dataframe(
-    city_df,
+    city_df.rename(columns={
+        "city": "City",
+        "model_name": "Model Name",
+        "anomalies": "Detected Anomalies"
+    }),
     use_container_width=True,
     hide_index=True
 )
