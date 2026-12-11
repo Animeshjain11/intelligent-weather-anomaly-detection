@@ -99,7 +99,8 @@ intelligent-weather-anomaly-detection/
 ├── alerts/
 │   └── generate_alerts.py
 ├── dashboard/
-│   ├── app.py
+│   ├── Home.py
+│   ├── styles.css
 │   ├── requirements.txt
 │   └── pages/
 ├── data/
@@ -187,7 +188,7 @@ streamlit run dashboard/Home.py
 
 The Streamlit application provides the following pages:
 
-1. Weather Monitoring
+1. AI/ML Weather Intelligence Platform
 2. Anomaly Detection
 3. Explainable AI
 4. Alert History
