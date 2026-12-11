@@ -137,7 +137,7 @@ Note: Local directories such as `data/processed/`, `data/synthetic/`, `models/`,
 ### 1. Clone the Repository
 
 ```bash
-git clone <YOUR_GITHUB_REPOSITORY_URL>
+git clone https://github.com/Animeshjain11/intelligent-weather-anomaly-detection.git
 cd intelligent-weather-anomaly-detection
 ```
 
